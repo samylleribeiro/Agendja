@@ -369,7 +369,8 @@ function entrarCliente() {
 
     // Mostra o nome e o telefone do cliente logado na tela de perfil recebendo os dados da api
     nomeCliente.innerText = `Olá, ${dados.nome}! 👋`;
-    telefoneCliente.innerText = `Telefone: ${dados.telefone}`;
+    // formata o telefone do cliente logado para o formato brasileiro e mostra na tela de perfil
+    telefoneCliente.innerText = `Telefone: ${formatarTelefone(dados.telefone)}`;
    
 })
 .catch(erro => {
@@ -437,7 +438,7 @@ function entrarProfissional() {
 
     // Mostra o nome e o telefone do profissional logado na tela de perfil recebendo os dados da api
     nomeProfissional.innerText = `Olá, ${dados.nome}! 👋`;
-    telefoneProfissional.innerText = `Telefone: ${dados.telefone}`;
+    telefoneProfissional.innerText = `Telefone: ${formatarTelefone(dados.telefone)}`;
     // chama a função para mostrar a profissão do profissional logado
     mostrarProfissaoProfissional();
 })
@@ -755,6 +756,18 @@ function formatarOrcamento(disponibilidade) {
 function formatarData(data) {
     let [ano, mes, dia] = data.split("-");
     return `${dia}/${mes}/${ano}`;
+}
+// função para formatar o telefone para o formato brasileiro exemplo: 11999999999 para (11) 99999-9999 ou 1199999999 para (11) 9999-9999
+function formatarTelefone(telefone) {
+    // Remove qualquer caractere que não seja número
+    telefone = telefone.replace(/\D/g, "");
+    // Verifica o tamanho do telefone e aplica a formatação adequada
+    if (telefone.length === 11) {
+        return `(${telefone.slice(0, 2)}) ${telefone.slice(2, 7)}-${telefone.slice(7)}`;
+    } else if (telefone.length === 10) {
+        return `(${telefone.slice(0, 2)}) ${telefone.slice(2, 6)}-${telefone.slice(6)}`;
+    }
+    return telefone;
 }
 // função para o botão agendar
 function agendar(profissional, disponibilidade){
@@ -1509,7 +1522,7 @@ let telefone = document.getElementById("telefone-editar").value.replace(/\D/g, "
         nomeUsuarioLogado = nome;
         cpfUsuarioLogado = cpf;
         nomeCliente.innerText = `Olá, ${nomeUsuarioLogado}! 👋`;
-        telefoneCliente.innerText = `Telefone: ${telefone}`;
+        telefoneCliente.innerText = `Telefone: ${formatarTelefone(telefone)}`;
         // limpa os campos
         document.getElementById("nome-editar").value = "";
         document.getElementById("cpf-editar").value = "";
@@ -1591,7 +1604,7 @@ let profissao = document.getElementById("profissao-profissional-editar").value;
         cpfUsuarioLogado = cpf;
         profissaoProfissionalLogado = profissao;
         nomeProfissional.innerText = `Olá, ${nomeUsuarioLogado}! 👋`;
-        telefoneProfissional.innerText = `Telefone: ${telefone}`;
+        telefoneProfissional.innerText = `Telefone: ${formatarTelefone(telefone)}`;
         // chama a função para mostrar a profissão do profissional logado na tela de perfil
         mostrarProfissaoProfissional();
         // limpa os campos
@@ -1656,6 +1669,7 @@ function formatarProfissao(profissao) {
         return profissao;
     }
 }
+
 // função para mostrar as avaliações dos serviços para o profissional
 function minhasAvaliacoes() {
 // muda as telas 
