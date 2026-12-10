@@ -57,8 +57,6 @@ Projeto desenvolvido em equipe como parte do Projeto Integrador 2 (PI2). Apresen
 - validarNome(): Permite letras, espaços, hífens e apóstrofos no nome.
 - validarSenha(): Aceita no mínimo 6 caracteres.
 
-## 📂 Próximas etapas
-- [ ] Publicação na plataforma Vercel.
-
 ## Observação importante:
-Esse front-end está integrado à API do AgendJá, desenvolvida com Node.js e Express, com publicação no Render.
+- Esse front-end está integrado à API do AgendJá, desenvolvida com Node.js e Express,hospedada no Render.
+- Esse front-end está publicado na plataforma Vercel.
