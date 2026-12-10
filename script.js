@@ -56,7 +56,7 @@ let alertAvaliacoesServicos = document.getElementById("msg-avaliacoes")
 let alertRedefinirSenhaLogin = document.getElementById("msg-redefinir-senha-usuario");
 // variaveis para guardar o serviço e profissional escolhido
 let servicoAtual;
-// variável para armazenar o nome do cliente logado e cpf do cliente logado
+// variáveis para armazenar os dados do usuário logado
 let idUsuarioLogado = "";
 let nomeUsuarioLogado = "";
 let cpfUsuarioLogado = "";
@@ -171,26 +171,31 @@ function voltar() {
 
         telaAtual = "perfil-profissional";
     } else if (telaAtual === "servicos-agendados-profissional") {
-    telaServicosAgendadosProfissional.style.display = "none";
-    telaPerfilProfissional.style.display = "block";
-    telaAtual = "perfil-profissional";
-  } else if (telaAtual === "editar-perfil") {
-    telaEditarDadosCliente.style.display = "none";
-    telaPerfil.style.display = "block";
-    telaAtual = "perfil";
-  } else if (telaAtual === "editar-perfil-profissional") {
-    telaEditarDadosProfissional.style.display = "none";
-    telaPerfilProfissional.style.display = "block";
-    telaAtual = "perfil-profissional"
-  } else if (telaAtual === "avaliacoes-profissional") {
-    telaAvaliacoesServico.style.display = "none";
-    telaPerfilProfissional.style.display = "block";
-    telaAtual = "perfil-profissional";
-  }  else if (telaAtual === "redefinir-senha-usuario") {
-    telaRedefinirSenhaLogin.style.display = "none";
-    telaLogin.style.display = "block";
-    telaAtual = "login";
-  }
+        telaServicosAgendadosProfissional.style.display = "none";
+        telaPerfilProfissional.style.display = "block";
+
+        telaAtual = "perfil-profissional";
+    } else if (telaAtual === "editar-perfil") {
+        telaEditarDadosCliente.style.display = "none";
+        telaPerfil.style.display = "block";
+
+        telaAtual = "perfil";
+    } else if (telaAtual === "editar-perfil-profissional") {
+        telaEditarDadosProfissional.style.display = "none";
+        telaPerfilProfissional.style.display = "block";
+
+        telaAtual = "perfil-profissional"
+    } else if (telaAtual === "avaliacoes-profissional") {
+        telaAvaliacoesServico.style.display = "none";
+        telaPerfilProfissional.style.display = "block";
+
+        telaAtual = "perfil-profissional";
+   }  else if (telaAtual === "redefinir-senha-usuario") {
+        telaRedefinirSenhaLogin.style.display = "none";
+        telaLogin.style.display = "block";
+
+        telaAtual = "login";
+   }
 }
 // função para o botão de logar
 function logar() {
@@ -203,18 +208,18 @@ function logar() {
     // Atualiza a variável de tela atual
     telaAtual = "login";
 }
-// função para o botão de cadastro
+// função para o botão de cadastro de um cliente
 function cadastrarCliente() {
     //Limpa os campos do login ao ir para o cadastro
     document.getElementById("cpf").value = "";
     document.getElementById("senha").value = "";
-    // Oculta a tela de boas-vindas e exibe a tela de cadastro
+    // Oculta a tela de boas-vindas e exibe a tela de cadastro de cliente
     telaLogin.style.display = "none";
     telaCadastro.style.display = "block";
     // Atualiza a variável de tela atual
     telaAtual = "cadastro";
 }
-// função para o botão finalizar cadastro
+// função para o botão finalizar cadastro de um cliente
 function finalizarCadastro() {
     // pega os valores dos campos de cadastro
     let nome = document.getElementById("nome").value.trim();
@@ -230,7 +235,6 @@ function finalizarCadastro() {
         apagarMensagem();
         return;
     }
-
     // 2.Validação do cpf
     if (!validarCPF(cpf)) {
         alertCadastro.innerText = "CPF inválido!";
@@ -279,13 +283,15 @@ function finalizarCadastro() {
         senha: senha
     })
 })
-.then(resposta => {
-    if (!resposta.ok) {
-        throw new Error("Erro ao cadastrar cliente");
+.then(async response => {
+        const dados = await response.json();
+
+       if (!response.ok) {
+        throw new Error(dados.error);
     }
 
-    return resposta.json();
-})
+    return dados;
+    })
 .then(dados => {
     console.log(dados);
 
@@ -307,12 +313,12 @@ function finalizarCadastro() {
 })
 .catch(erro => {
     console.error(erro);
-    alertCadastro.innerText = "Não foi possível realizar o cadastro. Verifique os dados e tente novamente.";
+    alertCadastro.innerText = erro.message || "Não foi possível realizar o cadastro. Verifique os dados e tente novamente.";
     alertCadastro.className = "erro";
     apagarMensagem();
 });
 }
-// função para o botão de entrar (cliente) - login
+// função para o botão de login cliente
 function entrarCliente() {
     // pega os valores dos campos de login
     let cpf = document.getElementById("cpf").value.replace(/\D/g, "");
@@ -342,12 +348,14 @@ function entrarCliente() {
         senha: senha
     })
 })
-.then(resposta => {
-    if (!resposta.ok) {
-        throw new Error("Erro ao realizar login");
+.then(async response => {
+        const dados = await response.json();
+
+       if (!response.ok) {
+        throw new Error(dados.error);
     }
 
-    return resposta.json();
+    return dados;
 })
 .then(dados => {
     console.log(dados);
@@ -375,12 +383,256 @@ function entrarCliente() {
 })
 .catch(erro => {
     console.error(erro);
-    alertLogin.innerText = "Não foi possível realizar o login. Verifique os dados e tente novamente.";
+    alertLogin.innerText = erro.message || "Não foi possível realizar o login. Verifique os dados e tente novamente.";
     alertLogin.className = "erro";
     apagarMensagem();
 });
 }
-// função para o botão de entrar (profissional) - login
+// função para ir para tela de editar dados do perfil do usuário
+function  editarPerfilCliente() {
+telaPerfil.style.display = "none";
+telaEditarDadosCliente.style.display = "block";
+telaAtual = "editar-perfil";
+}
+// função para confirmar a edição dos dados do cliente
+function finalizarEdicaoPerfil() {
+// pega os valores que o cliente digitou
+let nome = document.getElementById("nome-editar").value.trim();
+let cpf = document.getElementById("cpf-editar").value.replace(/\D/g, "");
+let telefone = document.getElementById("telefone-editar").value.replace(/\D/g, "");
+    // 1. validação simples dos campos não preenchidos
+    if (validarCamposVazios(cpf) || validarCamposVazios(nome) || validarCamposVazios(telefone)) {
+        alertEditarDadosCliente.innerText = "Por favor, preencha todos os campos!";
+        alertEditarDadosCliente.className = "erro";
+        apagarMensagem();
+        return;
+    }
+    // 2. validação do cpf
+    if (!validarCPF(cpf)) {
+        alertEditarDadosCliente.innerText = "CPF inválido!";
+        alertEditarDadosCliente.className = "erro";
+        apagarMensagem();
+        return;
+    }
+    // 3. validação do nome (apenas letras e espaços)
+    if (!validarNome(nome)) {
+        alertEditarDadosCliente.innerText = "Nome inválido! Digite apenas letras e espaços.";
+        alertEditarDadosCliente.className = "erro";
+        apagarMensagem();
+        return;
+    }
+    // 4. validação do telefone (apenas números e 10 ou 11 dígitos)
+    if (!validarTelefone(telefone)) {
+        alertEditarDadosCliente.innerText = "Telefone inválido! Digite apenas números e com 10 ou 11 dígitos.";
+        alertEditarDadosCliente.className = "erro";
+        apagarMensagem();
+        return;
+    }
+    // integrar com a api agendjá para atualizar os dados do cliente
+    fetch(`https://api-agendja.onrender.com/clientes/${idUsuarioLogado}`, {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            nome: nome,
+            cpf: cpf,
+            telefone: telefone
+        })
+    })
+    .then(async response => {
+    const dados = await response.json();
+
+    if (!response.ok) {
+        throw new Error(dados.error);
+    }
+
+    return dados;
+    })
+    .then(dados => {
+        // atualiza os dados do cliente logado
+        nomeUsuarioLogado = nome;
+        cpfUsuarioLogado = cpf;
+        nomeCliente.innerText = `Olá, ${nomeUsuarioLogado}! 👋`;
+        telefoneCliente.innerText = `Telefone: ${formatarTelefone(telefone)}`;
+        // limpa os campos
+        document.getElementById("nome-editar").value = "";
+        document.getElementById("cpf-editar").value = "";
+        document.getElementById("telefone-editar").value = "";
+        // volta para a tela de perfil do cliente
+        telaEditarDadosCliente.style.display = "none";
+        telaPerfil.style.display = "block";
+        telaAtual = "perfil";
+        // mensagem de sucesso na tela de perfil do cliente
+        alertPerfil.innerText = "Dados atualizados com sucesso";
+        alertPerfil.className = "sucesso";
+        apagarMensagem();
+    })
+    .catch(error => {
+        console.error("Erro ao atualizar os dados do cliente:", error);
+        alertEditarDadosCliente.innerText = error.message || "Erro ao atualizar os dados do cliente!";
+        alertEditarDadosCliente.className = "erro";
+        apagarMensagem();
+    });
+}
+// função para excluir conta de um cliente
+function excluirContaCliente(){
+ let confirmacao = confirm("Tem certeza de que deseja excluir sua conta? Esta ação não pode ser desfeita.");
+    
+    if (confirmacao) {
+        // Integra com a api agendjá para excluir a conta do cliente logado
+        if (tipoUsuarioLogado === "cliente") {
+            fetch(`https://api-agendja.onrender.com/clientes/${idUsuarioLogado}`, {
+                method: "DELETE"
+            })
+    .then(async response => {
+        const dados = await response.json();
+
+       if (!response.ok) {
+        throw new Error(dados.error);
+    }
+
+    return dados;
+        })
+            .then(dados => {
+                console.log(dados);
+                // Limpa as variáveis globais
+                cpfUsuarioLogado = "";
+                nomeUsuarioLogado = "";
+                idUsuarioLogado = "";
+                tipoUsuarioLogado = "";
+                // Redireciona para a tela de cadastro
+                telaPerfil.style.display = "none";
+                telaCadastro.style.display = "block";
+                telaAtual = "cadastro";
+                // Mensagem de sucesso na tela de cadastro
+                alertCadastro.innerText = "Conta excluída com sucesso! Cadastre-se novamente.";
+                alertCadastro.className = "sucesso";
+                apagarMensagem();
+            })
+            .catch(erro => {
+                console.error(erro);
+                alertPerfil.innerText = erro.message || "Não foi possível excluir a conta. Tente novamente mais tarde.";
+                alertPerfil.className = "erro";
+                apagarMensagem();
+            });
+        }
+    }
+}
+// função para o botão de cadastro de profissional
+function cadastrarProfissional() {
+    //Limpa os campos do login ao ir para o cadastro
+    document.getElementById("cpf").value = "";
+    document.getElementById("senha").value = "";
+    // Oculta a tela de boas-vindas e exibe a tela de cadastro
+    telaLogin.style.display = "none";
+    telaCadastroProfissional.style.display = "block";
+    // Atualiza a variável de tela atual
+    telaAtual = "cadastro-profissional";
+}
+// função para finalizar cadastro de profissional
+function finalizarCadastroProfissional() {
+    // pega os valores dos campos de cadastro
+    let nome = document.getElementById("nome-profissional").value.trim();
+    let cpf = document.getElementById("cpf-profissional").value.replace(/\D/g, "");
+    let telefone = document.getElementById("telefone-profissional").value.replace(/\D/g, "");
+    let profissao = document.getElementById("escolha-profissao").value;
+    let senha = document.getElementById("senha-profissional").value;
+    let confirmacaoSenha = document.getElementById("confirmar-senha-profissional").value;
+
+    // 1. validação simples dos campos não preenchidos
+    if (validarCamposVazios(cpf) || validarCamposVazios(nome) || validarCamposVazios(telefone) || validarCamposVazios(profissao) || validarCamposVazios(senha) || validarCamposVazios(confirmacaoSenha)) {
+        alertCadastroProfissional.innerText = "Por favor, preencha todos os campos!";
+        alertCadastroProfissional.className = "erro";
+        apagarMensagem();
+        return;
+    }
+    // 2. validação do cpf
+    if (!validarCPF(cpf)) {
+        alertCadastroProfissional.innerText = "CPF inválido!";
+        alertCadastroProfissional.className = "erro";
+        apagarMensagem();
+        return;
+    }
+    // 3. validação do nome (apenas letras e espaços)
+    if (!validarNome(nome)) {
+        alertCadastroProfissional.innerText = "Nome inválido! Digite apenas letras e espaços.";
+        alertCadastroProfissional.className = "erro";
+        apagarMensagem();
+        return;
+    }
+    // 4. validação do telefone (apenas números e 10 ou 11 dígitos)
+    if (!validarTelefone(telefone)) {
+        alertCadastroProfissional.innerText = "Telefone inválido! Digite apenas números e com 10 ou 11 dígitos.";
+        alertCadastroProfissional.className = "erro";
+        apagarMensagem();
+        return;
+    }
+    // 5. validação se senha
+    if (!validarSenha(senha)) {
+        alertCadastroProfissional.innerText = "Senha inválida! Digite pelo menos 6 caracteres.";
+        alertCadastroProfissional.className = "erro";
+        apagarMensagem();
+        return;
+    }
+    // 6. validação se senha e confirmação de senha são iguais
+    if (senha !== confirmacaoSenha) {
+        alertCadastroProfissional.innerText = "Senha e confirmação não coincidem!";
+        alertCadastroProfissional.className = "erro";
+        apagarMensagem();
+        return;
+    }
+  // Integra com a api agendjá
+ fetch("https://api-agendja.onrender.com/profissionais", {
+    method: "POST",
+    headers: {
+        "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+        nome: nome,
+        cpf: cpf,
+        telefone: telefone,
+        profissao:profissao,
+        senha: senha
+    })
+})
+.then(async response => {
+        const dados = await response.json();
+
+       if (!response.ok) {
+        throw new Error(dados.error);
+    }
+
+    return dados;
+    })
+.then(dados => {
+    console.log(dados);
+
+    // limpa os campos
+    document.getElementById("nome-profissional").value = "";
+    document.getElementById("cpf-profissional").value = "";
+    document.getElementById("senha-profissional").value = "";
+    document.getElementById("telefone-profissional").value = "";
+    document.getElementById("confirmar-senha-profissional").value = "";
+    document.getElementById("escolha-profissao").value = "";
+
+    // vai para a tela de login
+    telaCadastroProfissional.style.display = "none";
+    telaLogin.style.display = "block";
+    telaAtual = "login";
+    // mensagem de sucesso na tela de login 
+    alertLogin.innerText = "Cadastro realizado com sucesso! Faça seu login.";
+    alertLogin.className = "sucesso";
+    apagarMensagem();
+})
+.catch(erro => {
+    console.error(erro);
+    alertCadastroProfissional.innerText = erro.message || "Não foi possível realizar o cadastro. Verifique os dados e tente novamente.";
+    alertCadastroProfissional.className = "erro";
+    apagarMensagem();
+});
+}
+// função para o botão login profissional
 function entrarProfissional() {
     // pega os valores dos campos de login
     let cpf = document.getElementById("cpf").value.replace(/\D/g, "");
@@ -410,12 +662,14 @@ function entrarProfissional() {
         senha: senha
     })
 })
-.then(resposta => {
-    if (!resposta.ok) {
-        throw new Error("Erro ao realizar login");
+.then(async response => {
+        const dados = await response.json();
+
+       if (!response.ok) {
+        throw new Error(dados.error);
     }
 
-    return resposta.json();
+    return dados;
 })
 .then(dados => {
     console.log(dados);
@@ -444,51 +698,105 @@ function entrarProfissional() {
 })
 .catch(erro => {
     console.error(erro);
-    alertLogin.innerText = "Não foi possível realizar o login. Verifique os dados e tente novamente.";
+    alertLogin.innerText = erro.message || "Não foi possível realizar o login. Verifique os dados e tente novamente.";
     alertLogin.className = "erro";
     apagarMensagem();
 });
 }
-// função para excluir conta de um cliente
-function excluirContaCliente(){
- let confirmacao = confirm("Tem certeza de que deseja excluir sua conta? Esta ação não pode ser desfeita.");
-    
-    if (confirmacao) {
-        // Integra com a api agendjá para excluir a conta do cliente logado
-        if (tipoUsuarioLogado === "cliente") {
-            fetch(`https://api-agendja.onrender.com/clientes/${idUsuarioLogado}`, {
-                method: "DELETE"
-            })
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error("Erro ao excluir conta");
-                }
-                return response.json();
-            })
-            .then(dados => {
-                console.log(dados);
-                // Limpa as variáveis globais
-                cpfUsuarioLogado = "";
-                nomeUsuarioLogado = "";
-                idUsuarioLogado = "";
-                tipoUsuarioLogado = "";
-                // Redireciona para a tela de cadastro
-                telaPerfil.style.display = "none";
-                telaCadastro.style.display = "block";
-                telaAtual = "cadastro";
-                // Mensagem de sucesso na tela de cadastro
-                alertCadastro.innerText = "Conta excluída com sucesso! Cadastre-se novamente.";
-                alertCadastro.className = "sucesso";
-                apagarMensagem();
-            })
-            .catch(erro => {
-                console.error(erro);
-                alertCadastro.innerText = "Não foi possível excluir a conta. Tente novamente mais tarde.";
-                alertCadastro.className = "erro";
-                apagarMensagem();
-            });
-        }
+// função para ir para a tela de editar dados do profissional
+function editarDadosProfissional() {
+ telaPerfilProfissional.style.display = "none";
+ telaEditarDadosProfissional.style.display = "block";
+ telaAtual = "editar-perfil-profissional"; 
+}
+// função para editar os dados de um profissional
+function finalizarEdicaoDadosProfissional() {
+// pega os valores que o cliente digitou
+let nome = document.getElementById("nome-profissional-editar").value.trim();
+let cpf = document.getElementById("cpf-profissional-editar").value.replace(/\D/g, "");
+let telefone = document.getElementById("telefone-profissional-editar").value.replace(/\D/g, "");
+let profissao = document.getElementById("profissao-profissional-editar").value;
+// 1. validação simples dos campos não preenchidos
+    if (validarCamposVazios(cpf) || validarCamposVazios(nome) || validarCamposVazios(telefone) || validarCamposVazios(profissao)){
+        alertEditarDadosProfissional.innerText = "Por favor, preencha todos os campos!";
+        alertEditarDadosProfissional.className = "erro";
+        apagarMensagem();
+        return;
     }
+
+    // 2. validação do cpf
+    if (!validarCPF(cpf)) {
+        alertEditarDadosProfissional.innerText = "CPF inválido!";
+        alertEditarDadosProfissional.className = "erro";
+        apagarMensagem();
+        return;
+    }
+    // 3. validação do nome (apenas letras e espaços)
+    if (!validarNome(nome)) {
+        alertEditarDadosProfissional.innerText = "Nome inválido! Digite apenas letras e espaços.";
+        alertEditarDadosProfissional.className = "erro";
+        apagarMensagem();
+        return;
+    }
+    // 4. validação do telefone (apenas números e 10 ou 11 dígitos)
+    if (!validarTelefone(telefone)) {
+        alertEditarDadosProfissional.innerText = "Telefone inválido! Digite apenas números e com 10 ou 11 dígitos.";
+        alertEditarDadosProfissional.className = "erro";
+        apagarMensagem();
+        return;
+    }
+    // integrar com a api agendjá para atualizar os dados do profissional
+    fetch(`https://api-agendja.onrender.com/profissionais/${idUsuarioLogado}`, {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            nome: nome,
+            cpf: cpf,
+            telefone: telefone,
+            profissao: profissao
+        })
+    })
+    .then(async response => {
+    const dados = await response.json();
+
+    if (!response.ok) {
+        throw new Error(dados.error);
+    }
+
+    return dados;
+    })
+    .then(dados => {
+        // atualiza os dados do profissional logado
+        nomeUsuarioLogado = nome;
+        cpfUsuarioLogado = cpf;
+        profissaoProfissionalLogado = profissao;
+        nomeProfissional.innerText = `Olá, ${nomeUsuarioLogado}! 👋`;
+        telefoneProfissional.innerText = `Telefone: ${formatarTelefone(telefone)}`;
+        // chama a função para mostrar a profissão do profissional logado na tela de perfil
+        mostrarProfissaoProfissional();
+        // limpa os campos
+        document.getElementById("nome-profissional-editar").value = "";
+        document.getElementById("cpf-profissional-editar").value = "";
+        document.getElementById("telefone-profissional-editar").value = "";
+        document.getElementById("profissao-profissional-editar").value = "";
+        // volta para a tela de perfil do profissional
+        telaEditarDadosProfissional.style.display = "none";
+        telaPerfilProfissional.style.display = "block";
+        telaAtual = "perfil-profissional";
+
+        // mensagem na tela de login do profissional
+        alertPerfilProfissional.innerText = "Dados atualizados com sucesso";
+        alertPerfilProfissional.className = "sucesso";
+        apagarMensagem();
+    })
+    .catch(error => {
+        console.error("Erro ao atualizar os dados do profissional:", error);
+        alertEditarDadosProfissional.innerText = error.message || "Erro ao atualizar os dados do profissional!";
+        alertEditarDadosProfissional.className = "erro";
+        apagarMensagem();
+    });
 }
 // função para excluir conta de um profissional
 function excluirContaProfissional(){
@@ -500,12 +808,15 @@ function excluirContaProfissional(){
             fetch(`https://api-agendja.onrender.com/profissionais/${idUsuarioLogado}`, {
                 method: "DELETE"
             })
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error("Erro ao excluir conta");
-                }
-                return response.json();
-            })
+          .then(async response => {
+        const dados = await response.json();
+
+       if (!response.ok) {
+        throw new Error(dados.error);
+    }
+
+    return dados;
+     })
             .then(dados => {
                 console.log(dados);
                 // Limpa as variáveis globais
@@ -525,14 +836,14 @@ function excluirContaProfissional(){
             })
             .catch(erro => {
                 console.error(erro);
-                alertCadastroProfissional.innerText = "Não foi possível excluir a conta. Tente novamente mais tarde.";
-                alertCadastroProfissional.className = "erro";
+                alertPerfilProfissional.innerText = erro.message || "Não foi possível excluir a conta. Tente novamente mais tarde.";
+                alertPerfilProfissional.className = "erro";
                 apagarMensagem();
             });
         }
     }
 }
-// redefinir senha vindo do perfil
+// redefinir senha vindo do perfil do cliente
 function redefinirSenhaPerfil() {
     telaPerfil.style.display = "none";
     telaRedefinirSenha.style.display = "block";
@@ -589,13 +900,16 @@ function salvarNovaSenha(){
         headers: {
             "Content-Type": "application/json"
         },
-        body: JSON.stringify({ senha: novaSenha })
+        body: JSON.stringify({ cpf: cpf,senha: novaSenha })
     })
-    .then(response => {
-        if (!response.ok) {
-            throw new Error("Erro ao atualizar a senha");
-        }
-        return response.json();
+   .then(async response => {
+        const dados = await response.json();
+
+       if (!response.ok) {
+        throw new Error(dados.error);
+    }
+
+    return dados;
     })
     .then(data => {
         // limpa os campos de redefinir
@@ -615,7 +929,7 @@ function salvarNovaSenha(){
     })
     .catch(error => {
         console.error("Erro:", error);
-        alertRedefinirSenha.innerText = "Erro ao atualizar a senha. Tente novamente.";
+        alertRedefinirSenha.innerText = error.message || "Erro ao atualizar a senha. Tente novamente.";
         alertRedefinirSenha.className = "erro";
         apagarMensagem();
     });
@@ -627,13 +941,16 @@ function salvarNovaSenha(){
         headers: {
             "Content-Type": "application/json"
         },
-        body: JSON.stringify({ senha: novaSenha })
+        body: JSON.stringify({ cpf: cpf,senha: novaSenha })
     })
-    .then(response => {
-        if (!response.ok) {
-            throw new Error("Erro ao atualizar a senha");
-        }
-        return response.json();
+   .then(async response => {
+        const dados = await response.json();
+
+       if (!response.ok) {
+        throw new Error(dados.error);
+    }
+
+    return dados;
     })
     .then(data => {
         // limpa os campos de redefinir
@@ -653,24 +970,27 @@ function salvarNovaSenha(){
     })
     .catch(error => {
         console.error("Erro:", error);
-        alertRedefinirSenha.innerText = "Erro ao atualizar a senha. Tente novamente.";
+        alertRedefinirSenha.innerText = error.message || "Erro ao atualizar a senha. Tente novamente.";
         alertRedefinirSenha.className = "erro";
         apagarMensagem();
     });
  }
 }
- // função para escolher o profissional
+ // função para escolher o cliente escolher profissional
 function buscarProfissionais() {
     // pega a profissão escolhida pelo cliente
     let profissaoEscolhida = profissaoBusca.value;
 
     // busca os profissionais na API AgendJá
     fetch("https://api-agendja.onrender.com/profissionais")
-        .then(response => {
-            if (!response.ok) {
-                throw new Error("Erro ao buscar profissionais");
-            }
-            return response.json();
+            .then(async response => {
+        const dados = await response.json();
+
+       if (!response.ok) {
+        throw new Error(dados.error);
+    }
+
+    return dados;
         })
         .then(dados => {
             console.log(dados);
@@ -686,12 +1006,15 @@ function buscarProfissionais() {
             } else {
                 // busca as disponibilidades na API AgendJá
                 fetch("https://api-agendja.onrender.com/disponibilidade")
-                    .then(response => {
-                        if (!response.ok) {
-                            throw new Error("Erro ao buscar disponibilidade");
-                        }
-                        return response.json();
-                    })
+                  .then(async response => {
+        const dados = await response.json();
+
+        if (!response.ok) {
+            throw new Error(dados.error);
+        }
+
+        return dados;
+        })
                     .then(disponibilidades => {
                         console.log(disponibilidades);
 
@@ -738,11 +1061,17 @@ function buscarProfissionais() {
                     })
                     .catch(error => {
                         console.error("Erro:", error);
+                        alertDisponibilidadeOrcamento.innerText = error.message || "Não foi possível carregar as disponibilidades.";
+                        alertDisponibilidadeOrcamento.className = "erro";
+                        apagarMensagem();
                     });
             }
         })
         .catch(error => {
             console.error("Erro:", error);
+            alertDisponibilidadeOrcamento.innerText = error.message || "Não foi possível carregar as disponibilidades.";
+            alertDisponibilidadeOrcamento.className = "erro";
+            apagarMensagem();
         });
 }
 // função para formatar o valor do orçamento para moeda brasileira exemplo: 100 para R$ 100,00
@@ -769,10 +1098,10 @@ function formatarTelefone(telefone) {
     }
     return telefone;
 }
-// função para o botão agendar
+// função para um cliente agendar um serviço com um profissional, recebendo como parâmetro o profissional e a disponibilidade escolhida
 function agendar(profissional, disponibilidade){
    let confirmacao = confirm(
-    "Você está agendando o serviço de " + profissaoBusca.value +
+    "Você está agendando o serviço de " + formatarProfissao(profissaoBusca.value) +
     "\nProfissional: " + profissional.nome +
     "\nData: " + formatarData(disponibilidade.data) +
     "\nHorário: " + disponibilidade.horario +
@@ -797,12 +1126,15 @@ function agendar(profissional, disponibilidade){
                  status: "Pendente"
             })
         })
-        .then(response => {
-            if (response.ok) {
-                return response.json();
-            }
-            throw new Error("Erro ao salvar agendamento");
-        })
+         .then(async response => {
+        const dados = await response.json();
+
+       if (!response.ok) {
+        throw new Error(dados.error);
+    }
+
+    return dados;
+    })
         .then(dados => {
             console.log("Agendamento salvo com sucesso:", dados);
             // troca a tela de disponibilidade e orçamento para a tela de agendamento confirmado
@@ -811,7 +1143,7 @@ function agendar(profissional, disponibilidade){
             telaAtual = "agendamento-confirmado";
             // Exibe mensagem com os detalhes do agendamento na tela de agendamento confirmado
             resumoAgendado.innerHTML = `
-                <p>Serviço: ${profissaoBusca.value}</p>
+                <p>Serviço: ${formatarProfissao(profissaoBusca.value)}</p>
                 <p>Profissional: ${profissional.nome}</p>
                 <p>Data: ${formatarData(disponibilidade.data)}</p>
                 <p>Horário: ${disponibilidade.horario}</p>
@@ -821,6 +1153,10 @@ function agendar(profissional, disponibilidade){
         })
         .catch(error => {
             console.error("Erro:", error);
+            // exibe mensagem de erro na tela de busca
+            alertDisponibilidadeOrcamento.innerText = error.message || "Não foi possível agendar o serviço. Tente novamente.";
+            alertDisponibilidadeOrcamento.className = "erro";
+            apagarMensagem();
         });
     }
 }
@@ -849,11 +1185,14 @@ function servicosAgendados() {
     telaAtual = "servicos-agendados";
     // integra com a api para mostrar os agendamentos confirmados de um cliente logado, usando o id do cliente logado
     fetch(`https://api-agendja.onrender.com/agendamentos/cliente/${idUsuarioLogado}`)
-    .then(response => {
-        if (!response.ok) {
-            throw new Error("Erro ao buscar agendamentos");
-        }
-        return response.json();
+      .then(async response => {
+        const dados = await response.json();
+
+       if (!response.ok) {
+        throw new Error(dados.error);
+    }
+
+    return dados;
     })
     .then(agendamentos => {
         // verifica se há agendamentos
@@ -862,13 +1201,16 @@ function servicosAgendados() {
             alertServicosAgendados.innerText = "Você não possui agendamentos confirmados.";
             return;
         }   // Busca a lista de profissionais
-            fetch("https://api-agendja.onrender.com/profissionais")
-                .then(response => {
-                    if (!response.ok) {
-                        throw new Error("Erro ao buscar profissionais");
-                    }
-                    return response.json();
-                })
+        return fetch("https://api-agendja.onrender.com/profissionais")
+                  .then(async response => {
+        const dados = await response.json();
+
+       if (!response.ok) {
+        throw new Error(dados.error);
+    }
+
+    return dados;
+    })
                 .then(profissionais => {
 
                     // Encontra o nome do profissional pelo ID
@@ -905,27 +1247,36 @@ function servicosAgendados() {
         })
         .catch(error => {
             console.error("Erro:", error);
+            alertServicosAgendados.innerText = error.message || "Não foi possível carregar os agendamentos. Tente novamente.";
+            alertServicosAgendados.className = "erro";
+            apagarMensagem();
         });
 }
-// função para copiar agendamento para a área de transferência
+// função para o cliente copiar agendamento para a área de transferência
 function copiarAgendamento(idAgendamento) {
   // Integra com a api para buscar o agendamento pelo id
     fetch(`https://api-agendja.onrender.com/agendamentos/${idAgendamento}`)
-        .then(response => {
-            if (!response.ok) {
-                throw new Error("Erro ao buscar agendamento");
-            }
-            return response.json();
-        })
+    .then(async response => {
+        const dados = await response.json();
+
+       if (!response.ok) {
+        throw new Error(dados.error);
+    }
+
+    return dados;
+    })
         .then(agendamento => {
             // Integra com a api para buscar os dados do profissional
             return fetch(`https://api-agendja.onrender.com/profissionais/${agendamento.profissional_id}`)
-                .then(response => {
-                    if (!response.ok) {
-                        throw new Error("Erro ao buscar profissional");
-                    }
-                    return response.json();
-                })
+                     .then(async response => {
+        const dados = await response.json();
+
+       if (!response.ok) {
+        throw new Error(dados.error);
+    }
+
+    return dados;
+    })
                 .then(profissional => {
                     // organiza os dados para copiar
                 const textoAgendamento = `
@@ -946,30 +1297,36 @@ function copiarAgendamento(idAgendamento) {
         })
         .catch(error => {
             console.error("Erro ao copiar o agendamento:", error);
-            alertServicosAgendados.innerText = "Erro ao copiar o agendamento. Tente novamente.";
+            alertServicosAgendados.innerText = error.message || "Erro ao copiar o agendamento. Tente novamente.";
             alertServicosAgendados.className = "erro";
             apagarMensagem();
         });
 }
-// função para gerar pdf do agendamento
+// função para o cliente gerar pdf do agendamento
 function pdfAgendamento(idAgendamento) {
     // Integra com a api para buscar o agendamento pelo id
     fetch(`https://api-agendja.onrender.com/agendamentos/${idAgendamento}`)
-        .then(response => {
-            if (!response.ok) {
-                throw new Error("Erro ao buscar agendamento");
-            }
-            return response.json();
-        })
+       .then(async response => {
+        const dados = await response.json();
+
+       if (!response.ok) {
+        throw new Error(dados.error);
+    }
+
+    return dados;
+    })
         .then(agendamento => {
             // Integra com a api para buscar os dados do profissional
             return fetch(`https://api-agendja.onrender.com/profissionais/${agendamento.profissional_id}`)
-                .then(response => {
-                    if (!response.ok) {
-                        throw new Error("Erro ao buscar profissional");
-                    }
-                    return response.json();
-                })
+               .then(async response => {
+        const dados = await response.json();
+
+       if (!response.ok) {
+        throw new Error(dados.error);
+        }
+
+       return dados;
+          })
                 .then(profissional => {
                     // organiza os dados para gerar o pdf
                     const textoAgendamento = `
@@ -1022,14 +1379,14 @@ function pdfAgendamento(idAgendamento) {
         // Mensagem de erro caso não consiga gerar o pdf
         .catch(error => {
             console.error("Erro ao gerar PDF do agendamento:", error);
-            alertServicosAgendados.innerText = "Erro ao gerar PDF do agendamento. Tente novamente.";
+            alertServicosAgendados.innerText = error.message || "Erro ao gerar PDF do agendamento. Tente novamente.";
             alertServicosAgendados.className = "erro";
             apagarMensagem();
         });
 }
-// Função do botão Cancelar Agendamento
+// Função do botão Cancelar Agendamento(tanto para cliente quanto para profissional) que recebe o id do agendamento como parâmetro
 function deletarAgendamento(idAgendamento) {
-    // usa o confirm para o usuário confirmar se deseja se realmente cancelar o agendamento
+    // usa o confirm para o usuário confirmar se  realmente deseja cancelar o agendamento
     let confirmacao = confirm(
     "Tem certeza que deseja cancelar este agendamento?"
     );
@@ -1039,12 +1396,15 @@ function deletarAgendamento(idAgendamento) {
        fetch(`https://api-agendja.onrender.com/agendamentos/${idAgendamento}`, {
                 method: "DELETE"
             })
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error("Erro ao excluir o agendamento");
-                }
-                return response.json();
-            })
+               .then(async response => {
+        const dados = await response.json();
+
+       if (!response.ok) {
+        throw new Error(dados.error);
+    }
+
+    return dados;
+    })
             .then(dados => {
                 console.log(dados);
                // se tela atual for a tela que mostra os agendamentos na tela para o cliente
@@ -1059,6 +1419,18 @@ function deletarAgendamento(idAgendamento) {
             })
             .catch(erro => {
                 console.error(erro);
+            // exibe mensagem de erro na tela de agendamentos
+            // se tela atual for a tela que mostra os agendamentos na tela para o cliente
+            if (telaAtual === "servicos-agendados") {
+                alertServicosAgendados.innerText = erro.message || "Não foi possível cancelar o agendamento. Tente novamente.";
+                alertServicosAgendados.className = "erro";
+                apagarMensagem();
+            // se a tela atual for a tela que mostra os agendamentos na tela para o profissional    
+            } else if (telaAtual === "servicos-agendados-profissional") {
+                alertServicosAgendadosProfissional.innerText = erro.message || "Não foi possível cancelar o agendamento. Tente novamente.";
+                alertServicosAgendadosProfissional.className = "erro";
+                apagarMensagem();
+            }
             });
         }
     }
@@ -1090,12 +1462,14 @@ function enviarAvaliacao(avaliacao) {
 
     //verifica se esse atendimento já foi avaliado
     fetch(`https://api-agendja.onrender.com/avaliacoes/${idProfissionalAvaliado}`)
-    .then(resposta => {
-        if (!resposta.ok) {
-            throw new Error("Erro ao consultar avaliações");
-        }
+    .then(async response => {
+        const dados = await response.json();
 
-        return resposta.json();
+       if (!response.ok) {
+        throw new Error(dados.error);
+    }
+
+    return dados;
     })
     .then(avaliacoes => {
 
@@ -1124,13 +1498,15 @@ function enviarAvaliacao(avaliacao) {
                 avaliacao: avaliacao
             })
         })
-        .then(resposta => {
-            if (!resposta.ok) {
-                throw new Error("Erro ao avaliar um serviço");
-            }
+    .then(async response => {
+        const dados = await response.json();
 
-            return resposta.json();
-        })
+       if (!response.ok) {
+        throw new Error(dados.error);
+    }
+
+    return dados;
+    })
         .then(dados => {
             console.log(dados);
             alertAvaliacao.innerText = "Avaliação salva";
@@ -1140,123 +1516,49 @@ function enviarAvaliacao(avaliacao) {
     })
     .catch(erro => {
         console.error(erro);
-        alertAvaliacao.innerText = "Não foi possível realizar a avaliação desse atendimento.";
+        alertAvaliacao.innerText = erro.message || "Não foi possível realizar a avaliação desse atendimento.";
         alertAvaliacao.className = "erro";
         apagarMensagem();
     });
 }
-// função para o botão de cadastro de profissional
-function cadastrarProfissional() {
-    //Limpa os campos do login ao ir para o cadastro
-    document.getElementById("cpf").value = "";
-    document.getElementById("senha").value = "";
-    // Oculta a tela de boas-vindas e exibe a tela de cadastro
-    telaLogin.style.display = "none";
-    telaCadastroProfissional.style.display = "block";
-    // Atualiza a variável de tela atual
-    telaAtual = "cadastro-profissional";
-}
-// função para finalizar cadastro de profissional
-function finalizarCadastroProfissional() {
-    // pega os valores dos campos de cadastro
-    let nome = document.getElementById("nome-profissional").value.trim();
-    let cpf = document.getElementById("cpf-profissional").value.replace(/\D/g, "");
-    let telefone = document.getElementById("telefone-profissional").value.replace(/\D/g, "");
-    let profissao = document.getElementById("escolha-profissao").value;
-    let senha = document.getElementById("senha-profissional").value;
-    let confirmacaoSenha = document.getElementById("confirmar-senha-profissional").value;
+// função para mostrar as avaliações dos serviços para o profissional
+function minhasAvaliacoes() {
+// muda as telas 
+telaPerfilProfissional.style.display = "none";
+telaAvaliacoesServico.style.display = "block";
+telaAtual = "avaliacoes-profissional";
+// integra com a api para mostrar as avalições 
+  fetch(`https://api-agendja.onrender.com/avaliacoes/${idUsuarioLogado}`)
+ .then(async response => {
+    const dados = await response.json();
 
-    // 1. validação simples dos campos não preenchidos
-    if (validarCamposVazios(cpf) || validarCamposVazios(nome) || validarCamposVazios(telefone) || validarCamposVazios(profissao) || validarCamposVazios(confirmacaoSenha)) {
-        alertCadastroProfissional.innerText = "Por favor, preencha todos os campos!";
-        alertCadastroProfissional.className = "erro";
-        apagarMensagem();
-        return;
+    if (!response.ok) {
+        throw new Error(dados.error);
     }
 
-    // 2. validação do cpf
-    if (!validarCPF(cpf)) {
-        alertCadastroProfissional.innerText = "CPF inválido!";
-        alertCadastroProfissional.className = "erro";
-        apagarMensagem();
-        return;
-    }
-    // 3. validação do nome (apenas letras e espaços)
-    if (!validarNome(nome)) {
-        alertCadastroProfissional.innerText = "Nome inválido! Digite apenas letras e espaços.";
-        alertCadastroProfissional.className = "erro";
-        apagarMensagem();
-        return;
-    }
-    // 4. validação do telefone (apenas números e 10 ou 11 dígitos)
-    if (!validarTelefone(telefone)) {
-        alertCadastroProfissional.innerText = "Telefone inválido! Digite apenas números e com 10 ou 11 dígitos.";
-        alertCadastroProfissional.className = "erro";
-        apagarMensagem();
-        return;
-    }
-    // 5. validação se senha
-    if (!validarSenha(senha)) {
-        alertCadastroProfissional.innerText = "Senha inválida! Digite pelo menos 6 caracteres.";
-        alertCadastroProfissional.className = "erro";
-        apagarMensagem();
-        return;
-    }
-    // 6. validação se senha e confirmação de senha são iguais
-    if (senha !== confirmacaoSenha) {
-        alertCadastroProfissional.innerText = "Senha e confirmação não coincidem!";
-        alertCadastroProfissional.className = "erro";
-        apagarMensagem();
-        return;
-    }
-  // Integra com a api agendjá
- fetch("https://api-agendja.onrender.com/profissionais", {
-    method: "POST",
-    headers: {
-        "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-        nome: nome,
-        cpf: cpf,
-        telefone: telefone,
-        profissao:profissao,
-        senha: senha
+    return dados;
     })
-})
-.then(resposta => {
-    if (!resposta.ok) {
-        throw new Error("Erro ao cadastrar um profissional");
-    }
+    .then(avaliacoes => {
+        console.log(avaliacoes);
 
-    return resposta.json();
-})
-.then(dados => {
-    console.log(dados);
+        if (avaliacoes.length === 0) {
+            listaAvaliacoesProfissional.innerHTML = "Você ainda não possui avaliações.";
+            return;
+        }
 
-    // limpa os campos
-    document.getElementById("nome-profissional").value = "";
-    document.getElementById("cpf-profissional").value = "";
-    document.getElementById("senha-profissional").value = "";
-    document.getElementById("telefone-profissional").value = "";
-    document.getElementById("confirmar-senha-profissional").value = "";
-    document.getElementById("escolha-profissao").value = "";
-
-    // vai para a tela de login
-    telaCadastroProfissional.style.display = "none";
-    telaLogin.style.display = "block";
-    telaAtual = "login";
-
-    alertLogin.innerText = "Cadastro realizado com sucesso! Faça seu login.";
-    alertLogin.className = "sucesso";
-    apagarMensagem();
-})
-.catch(erro => {
-    console.error(erro);
-    alertCadastroProfissional.innerText = "Não foi possível realizar o cadastro. Verifique os dados e tente novamente.";
-    alertCadastroProfissional.className = "erro";
-    apagarMensagem();
-});
+        listaAvaliacoesProfissional.innerHTML = avaliacoes.map(item => `
+            <div>
+                <p>⭐ Avaliação: ${item.avaliacao}</p>
+                <p>Agendamento: ${item.agendamento_id}</p>
+            </div>
+        `).join("");
+    })
+    .catch(erro => {
+        console.error(erro);
+        listaAvaliacoesProfissional.innerHTML = erro.message || "Não foi possível carregar as avaliações.";
+    });
 }
+
 // Função para abrir a tela de Disponibilidade e Orçamento
 function disponibilidadeProfissional() {
     telaPerfilProfissional.style.display = "none";
@@ -1278,7 +1580,7 @@ function salvarDisponibilidadeOrcamento() {
         return;
     }
  // integra com a api agendjá para salvar a disponibilidade do profissional
-    fetch(`https://api-agendja.onrender.com/disponibilidade`, {
+    return fetch(`https://api-agendja.onrender.com/disponibilidade`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
@@ -1290,11 +1592,14 @@ function salvarDisponibilidadeOrcamento() {
             orcamento: orcamentoDisponivel
         })
     })
-    .then(response => {
-        if (!response.ok) {
-            throw new Error("Erro ao salvar disponibilidade e orçamento");
-        }
-        return response.json();
+   .then(async response => {
+    const dados = await response.json();
+
+    if (!response.ok) {
+        throw new Error(dados.error);
+    }
+
+    return dados;
     })
     .then(dados => {
         alertDisponibilidadeOrcamentoProfissional.innerText = "Disponibilidade e orçamento salvos com sucesso!";
@@ -1307,7 +1612,7 @@ function salvarDisponibilidadeOrcamento() {
     })
     .catch(erro => {
         console.error(erro);
-        alertDisponibilidadeOrcamentoProfissional.innerText = "Não foi possível salvar a disponibilidade e o orçamento. Tente novamente.";
+        alertDisponibilidadeOrcamentoProfissional.innerText = erro.message || "Erro ao salvar disponibilidade e orçamento.";
         alertDisponibilidadeOrcamentoProfissional.className = "erro";
         apagarMensagem();
     });
@@ -1319,11 +1624,14 @@ function servicosProfissional() {
     telaAtual = "servicos-agendados-profissional";
     // integra com a api para mostrar os agendamentos confirmados de um profissional logado, usando o id do profissional logado
     fetch(`https://api-agendja.onrender.com/agendamentos/profissional/${idUsuarioLogado}`)
-    .then(response => {
-        if (!response.ok) {
-            throw new Error("Erro ao carregar os serviços agendados");
-        }
-        return response.json();
+    .then(async response => {
+    const dados = await response.json();
+
+    if (!response.ok) {
+        throw new Error(dados.error);
+    }
+
+    return dados;
     })
   .then(dados => {
     // verifica se há agendamentos
@@ -1333,17 +1641,20 @@ function servicosProfissional() {
             "Você não possui agendamentos confirmados.";
         return;
     }
-
     // busca os clientes para encontrar seus nomes
-    fetch("https://api-agendja.onrender.com/clientes")
-        .then(response => {
-            if (!response.ok) {
-                throw new Error("Erro ao buscar clientes");
-            }
-            return response.json();
-        })
+    return fetch("https://api-agendja.onrender.com/clientes")
+       .then(async response => {
+    const dados = await response.json();
+
+    if (!response.ok) {
+        throw new Error(dados.error);
+    }
+
+    return dados;
+    })
         .then(clientes => {
             listaServicosAgendadosProfissional.innerHTML = "";
+            alertServicosAgendadosProfissional.innerText = "";
 
             dados.forEach(agendamento => {
                 const cliente = clientes.find(
@@ -1363,7 +1674,10 @@ function servicosProfissional() {
             });
         })
         .catch(erro => {
-            console.error("Erro ao buscar clientes:", erro);
+            console.error("Erro ao buscar serviços:", erro);
+            alertServicosAgendadosProfissional.innerText = erro.message || "Não foi possível carregar os agendamentos. Tente novamente.";
+            alertServicosAgendadosProfissional.className = "erro";
+            apagarMensagem();
         });
    })     
 }
@@ -1427,10 +1741,10 @@ function validarCamposVazios(campo) {
     }
     return false; // campo preenchido
 }
-// função para validar o nome do usuário (apenas letras e espaços)
+// função para validar o nome do usuário (apenas letras e espaços hifens e acentos)
 function validarNome(nome) {
-// verifica se o nome contém apenas letras e espaços
-    if (!/^[A-Za-zÀ-ÿ\s]+$/.test(nome)) {
+// verifica se o nome contém apenas letras e espaços hifens e acentos, usando expressão regular
+    if (!/^[\p{L}\s'-]+$/u.test(nome)) {
         return false; // nome inválido
     }
    return true; // nome válido
@@ -1451,183 +1765,6 @@ function validarSenha(senha) {
         return false;
     }
     return true;
-}
-// função para ir para tela de editar dados do perfil do usuário
-function  editarPerfilCliente() {
-telaPerfil.style.display = "none";
-telaEditarDadosCliente.style.display = "block";
-telaAtual = "editar-perfil";
-}
-// função para ir para a tela de editar dados do profissional
-function editarDadosProfissional() {
- telaPerfilProfissional.style.display = "none";
- telaEditarDadosProfissional.style.display = "block";
- telaAtual = "editar-perfil-profissional"; 
-}
-// função para confirmar a edição dos dados do cliente
-function finalizarEdicaoPerfil() {
-// pega os valores que o cliente digitou
-let nome = document.getElementById("nome-editar").value.trim();
-let cpf = document.getElementById("cpf-editar").value.replace(/\D/g, "");
-let telefone = document.getElementById("telefone-editar").value.replace(/\D/g, "");
-// 1. validação simples dos campos não preenchidos
-    if (validarCamposVazios(cpf) || validarCamposVazios(nome) || validarCamposVazios(telefone)) {
-        alertEditarDadosCliente.innerText = "Por favor, preencha todos os campos!";
-        alertEditarDadosCliente.className = "erro";
-        apagarMensagem();
-        return;
-    }
-
-    // 2. validação do cpf
-    if (!validarCPF(cpf)) {
-        alertEditarDadosCliente.innerText = "CPF inválido!";
-        alertEditarDadosCliente.className = "erro";
-        apagarMensagem();
-        return;
-    }
-    // 3. validação do nome (apenas letras e espaços)
-    if (!validarNome(nome)) {
-        alertEditarDadosCliente.innerText = "Nome inválido! Digite apenas letras e espaços.";
-        alertEditarDadosCliente.className = "erro";
-        apagarMensagem();
-        return;
-    }
-    // 4. validação do telefone (apenas números e 10 ou 11 dígitos)
-    if (!validarTelefone(telefone)) {
-        alertEditarDadosCliente.innerText = "Telefone inválido! Digite apenas números e com 10 ou 11 dígitos.";
-        alertEditarDadosCliente.className = "erro";
-        apagarMensagem();
-        return;
-    }
-    // integrar com a api agendjá para atualizar os dados do cliente
-    fetch(`https://api-agendja.onrender.com/clientes/${idUsuarioLogado}`, {
-        method: "PUT",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-            nome: nome,
-            cpf: cpf,
-            telefone: telefone
-        })
-    })
-    .then(response => {
-        if (!response.ok) {
-            throw new Error("Erro ao atualizar os dados do cliente");
-        }
-        return response.json();
-    })
-    .then(dados => {
-        // atualiza os dados do cliente logado
-        nomeUsuarioLogado = nome;
-        cpfUsuarioLogado = cpf;
-        nomeCliente.innerText = `Olá, ${nomeUsuarioLogado}! 👋`;
-        telefoneCliente.innerText = `Telefone: ${formatarTelefone(telefone)}`;
-        // limpa os campos
-        document.getElementById("nome-editar").value = "";
-        document.getElementById("cpf-editar").value = "";
-        document.getElementById("telefone-editar").value = "";
-        // volta para a tela de perfil do cliente
-        telaEditarDadosCliente.style.display = "none";
-        telaPerfil.style.display = "block";
-        telaAtual = "perfil";
-        
-        alertPerfil.innerText = "Dados atualizados com sucesso";
-        alertPerfil.className = "sucesso";
-        apagarMensagem();
-    })
-    .catch(error => {
-        console.error("Erro ao atualizar os dados do cliente:", error);
-        alertEditarDadosCliente.innerText = "Erro ao atualizar os dados do cliente!";
-        alertEditarDadosCliente.className = "erro";
-        apagarMensagem();
-    });
-}
-// função para editar os dados de um profissional
-function finalizarEdicaoDadosProfissional() {
-// pega os valores que o cliente digitou
-let nome = document.getElementById("nome-profissional-editar").value.trim();
-let cpf = document.getElementById("cpf-profissional-editar").value.replace(/\D/g, "");
-let telefone = document.getElementById("telefone-profissional-editar").value.replace(/\D/g, "");
-let profissao = document.getElementById("profissao-profissional-editar").value;
-// 1. validação simples dos campos não preenchidos
-    if (validarCamposVazios(cpf) || validarCamposVazios(nome) || validarCamposVazios(telefone) || validarCamposVazios(profissao)){
-        alertEditarDadosProfissional.innerText = "Por favor, preencha todos os campos!";
-        alertEditarDadosProfissional.className = "erro";
-        apagarMensagem();
-        return;
-    }
-
-    // 2. validação do cpf
-    if (!validarCPF(cpf)) {
-        alertEditarDadosProfissional.innerText = "CPF inválido!";
-        alertEditarDadosProfissional.className = "erro";
-        apagarMensagem();
-        return;
-    }
-    // 3. validação do nome (apenas letras e espaços)
-    if (!validarNome(nome)) {
-        alertEditarDadosProfissional.innerText = "Nome inválido! Digite apenas letras e espaços.";
-        alertEditarDadosProfissional.className = "erro";
-        apagarMensagem();
-        return;
-    }
-    // 4. validação do telefone (apenas números e 10 ou 11 dígitos)
-    if (!validarTelefone(telefone)) {
-        alertEditarDadosProfissional.innerText = "Telefone inválido! Digite apenas números e com 10 ou 11 dígitos.";
-        alertEditarDadosProfissional.className = "erro";
-        apagarMensagem();
-        return;
-    }
-    // integrar com a api agendjá para atualizar os dados do profissional
-    fetch(`https://api-agendja.onrender.com/profissionais/${idUsuarioLogado}`, {
-        method: "PUT",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-            nome: nome,
-            cpf: cpf,
-            telefone: telefone,
-            profissao: profissao
-        })
-    })
-    .then(response => {
-        if (!response.ok) {
-            throw new Error("Erro ao atualizar os dados do profissional");
-        }
-        return response.json();
-    })
-    .then(dados => {
-        // atualiza os dados do profissional logado
-        nomeUsuarioLogado = nome;
-        cpfUsuarioLogado = cpf;
-        profissaoProfissionalLogado = profissao;
-        nomeProfissional.innerText = `Olá, ${nomeUsuarioLogado}! 👋`;
-        telefoneProfissional.innerText = `Telefone: ${formatarTelefone(telefone)}`;
-        // chama a função para mostrar a profissão do profissional logado na tela de perfil
-        mostrarProfissaoProfissional();
-        // limpa os campos
-        document.getElementById("nome-profissional-editar").value = "";
-        document.getElementById("cpf-profissional-editar").value = "";
-        document.getElementById("telefone-profissional-editar").value = "";
-        document.getElementById("profissao-profissional-editar").value = "";
-        // volta para a tela de perfil do profissional
-        telaEditarDadosProfissional.style.display = "none";
-        telaPerfilProfissional.style.display = "block";
-        telaAtual = "perfil-profissional";
-
-        // mensagem na tela de login do profissional
-        alertPerfilProfissional.innerText = "Dados atualizados com sucesso";
-        alertPerfilProfissional.className = "sucesso";
-        apagarMensagem();
-    })
-    .catch(error => {
-        console.error("Erro ao atualizar os dados do profissional:", error);
-        alertEditarDadosProfissional.innerText = "Erro ao atualizar os dados do profissional!";
-        alertEditarDadosProfissional.className = "erro";
-        apagarMensagem();
-    });
 }
 // função para organizar a forma de mostrar a profissão do profissional na tela de perfil do profissional
 function mostrarProfissaoProfissional() {
@@ -1669,44 +1806,7 @@ function formatarProfissao(profissao) {
         return profissao;
     }
 }
-
-// função para mostrar as avaliações dos serviços para o profissional
-function minhasAvaliacoes() {
-// muda as telas 
-telaPerfilProfissional.style.display = "none";
-telaAvaliacoesServico.style.display = "block";
-telaAtual = "avaliacoes-profissional";
-// integra com a api para mostrar as avalições 
-  fetch(`https://api-agendja.onrender.com/avaliacoes/${idUsuarioLogado}`)
-    .then(resposta => {
-        if (!resposta.ok) {
-            throw new Error("Erro ao buscar avaliações");
-        }
-
-        return resposta.json();
-    })
-    .then(avaliacoes => {
-        console.log(avaliacoes);
-
-        if (avaliacoes.length === 0) {
-            listaAvaliacoesProfissional.innerHTML = "Você ainda não possui avaliações.";
-            return;
-        }
-
-        listaAvaliacoesProfissional.innerHTML = avaliacoes.map(item => `
-            <div>
-                <p>⭐ Avaliação: ${item.avaliacao}</p>
-                <p>Agendamento: ${item.agendamento_id}</p>
-            </div>
-        `).join("");
-    })
-    .catch(erro => {
-        console.error(erro);
-        listaAvaliacoesProfissional.innerHTML = "Não foi possível carregar as avaliações.";
-    });
-}
-
-// função para ir para a tela de redefinir senha do usuário
+// função para ir para a tela de redefinir senha do usuário não logado, caso ele tenha esquecido a senha, usando o cpf e o nome para validar se é o usuário correto
 function esqueciSenha() {
     telaLogin.style.display = "none";
     telaRedefinirSenhaLogin.style.display = "block";
@@ -1796,7 +1896,7 @@ function redefinirSenhaUsuario() {
     })
     .catch(erro => {
         console.error(erro);
-        alertRedefinirSenhaLogin.innerText =  erro.message;
+        alertRedefinirSenhaLogin.innerText =  erro.message || "Não foi possível redefinir a senha. Verifique os dados e tente novamente.";
         alertRedefinirSenhaLogin.className = "erro";
         apagarMensagem();
     })
