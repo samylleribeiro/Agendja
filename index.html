@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pi2-Agendjá</title>
+    <title>Agendjá</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -35,10 +35,12 @@
         </div>
         <p id="msg-login"></p>
         <div id="botoes-login">
-            <button id="btn-entrar-cliente" onclick="entrarCliente()">Entrar como Cliente</button>
-            <button id="btn-entrar-profissional" onclick="entrarProfissional()">Entrar como Profissional</button>
-            <button id="btn-cadastrar-cliente" onclick="cadastrarCliente()">Cadastrar cliente</button>
-            <button id="btn-cadastrar-profissional" onclick="cadastrarProfissional()">Cadastrar profissional</button>
+            <button id="btn-entrar-cliente" onclick="entrarCliente()">Login de Cliente</button>
+            <button id="btn-entrar-profissional" onclick="entrarProfissional()">Login de Profissional</button>
+            <br>
+            <button id="btn-cadastrar-cliente" onclick="cadastrarCliente()">Cadastrar Cliente</button>
+            <button id="btn-cadastrar-profissional" onclick="cadastrarProfissional()">Cadastrar Profissional</button>
+            <br>
             <button id="btn-esqueceu-senha" onclick="esqueciSenha()">Esqueceu a senha?</button>
         </div>
     </div>
@@ -59,6 +61,8 @@
                 <label for="telefone">Telefone:</label>
                 <input type="text" id="telefone" maxlength="15" inputmode="numeric" placeholder="Digite seu telefone">
             </div>
+        </div>
+        <div id="inputs-senha-cadastro">    
             <div>
                 <label for="senha-cadastro">Senha:</label>
                 <input type="password" id="senha-cadastro" placeholder="Digite sua senha">
@@ -66,7 +70,7 @@
             <div>
                 <label for="confirmar-senha">Confirmar Senha:</label>
                 <input type="password" id="confirmar-senha" placeholder="Confirme sua senha">
-            </div>
+            </div>    
         </div>
         <p id="msg-cadastro"></p>
         <div id="botoes-cadastro">
@@ -127,7 +131,7 @@
     <!-- Tela Agradecimento / Agendamento Concluído -->
     <div id="tela-agendamento-confirmado" style="display: none;">
     <h2>Agendamento Concluído! 🎉</h2>
-    <p>Obrigado(a) por escolher o agendJá!</p>
+    <p>Obrigado(a) por escolher o Agendjá!</p>
     <p id="resumo-agendado"></p>
     <p>Seu profissional será notificado, aguarde na data e horário combinados 🫱🏻‍🫲🏼.</p>
     <p id="msg-agendamento-confirmado"></p>
@@ -141,9 +145,11 @@
     <p id="msg-perfil"></p>
     <div id="botoes-perfil">
     <button id="btn-buscar-servico" onclick="buscarServico()">Buscar Serviços 🛠️</button>
-    <button id="btn-redefinir-senha-perfil" onclick="redefinirSenhaPerfil()">Redefinir Senha</button>
     <button id="btn-servicos-agendados" onclick="servicosAgendados()">Meus Agendamentos</button>
+    <br>
+    <button id="btn-redefinir-senha-perfil" onclick="redefinirSenhaPerfil()">Redefinir Senha</button>
     <button id="btn-editar-perfil" onclick="editarPerfilCliente()">Editar Perfil</button>
+    <br>
     <button id="btn-excluir-conta-perfil" onclick="excluirContaCliente()">Excluir Conta</button>
        </div>
     </div>
@@ -201,6 +207,8 @@
             <label for="telefone-profissional">Telefone:</label>
             <input type="text" id="telefone-profissional" maxlength="15" inputmode="numeric" placeholder="Digite seu telefone">
         </div>
+    </div>
+    <div id="inputs-senha-cadastro-profissional">
         <div>
             <label for="escolha-profissao">Profissão:</label>
             <select id="escolha-profissao">
@@ -234,9 +242,10 @@
     <p id="telefone-profissional-perfil"></p>
     <p id="msg-perfil-profissional"></p>
       <div id="botoes-perfil-profissional">
-    <button id="btn-disponibilidade-profissional" onclick="disponibilidadeProfissional()">Definir Disponibilidade e Orçamento</button>   
-    <button id="btn-servicos-agendados-profissional" onclick="servicosProfissional()">Meus Serviços Agendados</button>
+    <button id="btn-disponibilidade-profissional" onclick="disponibilidadeProfissional()">Definir Disponibilidade/Orçamento</button>   
+    <button id="btn-servicos-agendados-profissional" onclick="servicosProfissional()">Serviços Agendados</button>
     <button id="btn-minhas-avaliacoes" onclick="minhasAvaliacoes()"> Minhas Avaliações</button>
+    <br>
     <button id="btn-redefinir-senha-perfil-profissional" onclick="redefinirSenhaPerfilProfissional()">Redefinir Senha</button>
     <button id="btn-editar-dados-profissional" onclick="editarDadosProfissional()">Editar dados</button>
     <button id="btn-excluir-conta-perfil-profissional" onclick="excluirContaProfissional()">Excluir Conta</button>
@@ -291,11 +300,11 @@
             <label for="orcamento-profissional">Orçamento:</label>
             <input type="number" id="orcamento-profissional" placeholder="Valor do orçamento">          
         </div>
+    </div>
     <p id="msg-disponibilidade-orcamento-profissional"></p>
     <div id="botoes-disponibilidade-orcamento-profissional">
     <button onclick="salvarDisponibilidadeOrcamento()">Salvar Disponibilidade e Orçamento</button>
     </div>
-</div>
 </div>
 <!-- Tela de Meus Serviços Agendados para o Profissional -->
 <div id="tela-servicos-agendados-profissional" style="display: none;">
@@ -322,7 +331,7 @@
         <div>
             <label for="cpf-redefinir-senha-usuario">CPF:</label>
             <input type="text" id="cpf-redefinir-senha-usuario" maxlength="14" inputmode="numeric" placeholder="Digite seu CPF">
-        </div>
+        </div>    
          <div>
             <label for="tipo-usuario">Selecione o Tipo de Usuário:</label>
             <select id="tipo-usuario">
@@ -331,6 +340,8 @@
                 <option value="profissional">Profissional</option>
             </select>
         </div>
+    </div>
+    <div id="inputs-nova-senha-usuario">    
         <div>
             <label for="nova-senha-usuario">Nova Senha:</label>
             <input type="password" id="nova-senha-usuario" placeholder="Digite sua nova senha">
